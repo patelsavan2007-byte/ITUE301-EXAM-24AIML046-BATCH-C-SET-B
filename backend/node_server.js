@@ -3,6 +3,8 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 const requestLogger = require('./middleware/requestLogger');
+const authRoutes = require('./routes/authRoutes');
+const doctorRoutes = require('./routes/doctorRoutes');
 
 connectDB();
 require('./listeners/reminderListener');
@@ -13,7 +15,8 @@ app.use(cors());
 app.use(express.json());
 app.use(requestLogger);
 
-// Routes will be mounted in Phase 3 & Phase 4
+app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1/doctors', doctorRoutes);
 
 // 404 handler
 app.use((req, res) => {
