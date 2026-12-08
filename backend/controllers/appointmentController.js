@@ -15,10 +15,17 @@ const bookAppointment = async (req, res, next) => {
     const { doctorId, date, timeSlot, visitType } = req.body;
 
     const doctor = await Doctor.findById(doctorId);
-    if (!doctor || doctor.isAvailable !== true) {
+    if (!doctor) {
       return res.status(400).json({
         success: false,
-        message: 'Doctor not found or currently unavailable',
+        message: 'Doctor not found',
+      });
+    }
+
+    if (doctor.isAvailable !== true) {
+      return res.status(400).json({
+        success: false,
+        message: 'Doctor is currently unavailable',
       });
     }
 
