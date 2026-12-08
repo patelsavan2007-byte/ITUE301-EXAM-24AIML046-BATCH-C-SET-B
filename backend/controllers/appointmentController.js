@@ -191,13 +191,6 @@ const updateStatus = async (req, res, next) => {
     appointment.status = status;
     await appointment.save();
 
-    appointmentEmitter.emit('appointment-booked', {
-      appointmentNo: appointment.appointmentNo,
-      doctorName: doctor.name,
-      date: appointment.date,
-      timeSlot: appointment.timeSlot,
-    });
-
     const appointmentObj = appointment.toObject();
     delete appointmentObj.__v;
 

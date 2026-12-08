@@ -18,15 +18,21 @@ export default function NavBar() {
         </Link>
       </div>
       <div className="navbar-links">
-        <Link to="/book" className="nav-link">
-          Book Appointment
-        </Link>
-        <Link to="/my-appointments" className="nav-link">
-          My Appointments
-        </Link>
-        <Link to="/doctor" className="nav-link">
-          Doctor Panel
-        </Link>
+        {token && (
+          <Link to="/book" className="nav-link">
+            Book Appointment
+          </Link>
+        )}
+        {token && (
+          <Link to="/my-appointments" className="nav-link">
+            My Appointments
+          </Link>
+        )}
+        {token && role === 'doctor' && (
+          <Link to="/doctor" className="nav-link">
+            Doctor Panel
+          </Link>
+        )}
         {token && (
           <span className="role-pill">{role}</span>
         )}
