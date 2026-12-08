@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
+const { appointmentEmitter } = require('../events/appointmentEvents');
 
 const STATUS_FLOW = ['booked', 'checked-in', 'in-consultation', 'completed'];
 
@@ -55,6 +56,13 @@ const bookAppointment = async (req, res, next) => {
     });
 
     await appointment.save();
+
+    appointmentEmitter.emit('appointment-booked', {
+      appointmentNo: appointment.appointmentNo,
+      doctorName: doctor.name,
+      date: appointment.date,
+      timeSlot: appointment.timeSlot,
+    });
 
     const appointmentObj = appointment.toObject();
     delete appointmentObj.__v;
@@ -175,6 +183,13 @@ const updateStatus = async (req, res, next) => {
 
     appointment.status = status;
     await appointment.save();
+
+    appointmentEmitter.emit('appointment-booked', {
+      appointmentNo: appointment.appointmentNo,
+      doctorName: doctor.name,
+      date: appointment.date,
+      timeSlot: appointment.timeSlot,
+    });
 
     const appointmentObj = appointment.toObject();
     delete appointmentObj.__v;
