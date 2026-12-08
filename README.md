@@ -44,21 +44,23 @@ This API reaches **Level 2**:
 | After lazy loading | 330.06 kB (gzip: 107.08 kB) | 0.34 kB (gzip: 0.26 kB) |
 
 ## Cache Timing Table (node-cache)
-Measured over 6 consecutive `GET /api/v1/doctors` requests (`stdTTL: 60`):
+Measured across **3 MISS** (cache cleared between requests via `PATCH /api/v1/doctors/:id`) and **3 HIT** `GET /api/v1/doctors` requests (`stdTTL: 60`):
 
-| Request | X-Cache | Client Response Time | Server Handler Time |
-|---------|---------|----------------------|---------------------|
-| 1st GET `/doctors` | MISS | 153.66 ms | 103.79 ms |
-| 2nd GET `/doctors` | HIT | 4.18 ms | 1.46 ms |
-| 3rd GET `/doctors` | HIT | 1.37 ms | 0.42 ms |
-| 4th GET `/doctors` | HIT | 1.74 ms | 0.51 ms |
-| 5th GET `/doctors` | HIT | 2.31 ms | 0.90 ms |
-| 6th GET `/doctors` | HIT | 1.74 ms | 0.75 ms |
-| **Average MISS** | — | **153.66 ms** | **103.79 ms** |
-| **Average HIT (2nd–6th)** | — | **2.27 ms** | **0.81 ms** |
+| Request | X-Cache | Response Time |
+|---------|---------|---------------|
+| MISS #1 (`GET /doctors`) | MISS | 98.12 ms |
+| MISS #2 (`GET /doctors`) | MISS | 49.40 ms |
+| MISS #3 (`GET /doctors`) | MISS | 100.51 ms |
+| **Average MISS** | — | **82.68 ms** |
+| HIT #1 (`GET /doctors`) | HIT | 1.38 ms |
+| HIT #2 (`GET /doctors`) | HIT | 1.46 ms |
+| HIT #3 (`GET /doctors`) | HIT | 2.20 ms |
+| **Average HIT** | — | **1.68 ms** |
+
+**Interpretation:** Cache HITs are roughly **49x faster** (`1.68 ms` vs `82.68 ms` average) because `node-cache` serves the doctor list directly from process RAM and eliminates the network round-trip and query execution against MongoDB Atlas.
 
 ## Scaling Analysis
-When MediSlot runs as 3 instances behind a load balancer:
-- `node-cache` is in-process: each instance has its own cache, so a MISS on one instance won't be a HIT on another. Solution: replace with Redis (shared external cache).
-- `EventEmitter` is in-process: an event emitted on instance A won't reach listeners on B or C. Solution: use a message broker like RabbitMQ or Redis Pub/Sub.
-- Slot-clash check (`findOne` before `insert`) has a race condition: two requests on different instances can both pass the check simultaneously and both book the same slot. Solution: use a MongoDB partial unique compound index on `{ doctorId, date, timeSlot }` (excluding `cancelled`) + handle duplicate key error, or use a distributed lock (Redis Redlock).
+When MediSlot runs as 3 instances behind a load balancer, keeping state inside any single Node process breaks horizontal scaling:
+- `node-cache` is in-process, so each instance has an isolated cache that can serve stale data or extra misses; replace it with a shared **Redis** cache.
+- `EventEmitter` is in-process, so an event emitted on instance A never reaches listeners on B or C; replace it with an external broker such as **RabbitMQ** or **Redis Pub/Sub**.
+- The `findOne` slot-clash check has a race condition across concurrent instances; enforce atomicity with a MongoDB partial unique compound index on `{ doctorId, date, timeSlot }` (excluding `cancelled`) or a distributed lock (**Redis Redlock**) so every API instance remains stateless.

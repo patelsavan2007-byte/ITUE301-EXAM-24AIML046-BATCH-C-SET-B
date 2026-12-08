@@ -27,7 +27,14 @@ app.use((req, res) => {
 
 // Global error handler (no stack trace in response)
 app.use((err, req, res, next) => {
-  res.status(err.statusCode || 500).json({
+  if (err.name === 'CastError') {
+    return res.status(400).json({
+      success: false,
+      message: 'Invalid ID format',
+    });
+  }
+
+  return res.status(err.statusCode || 500).json({
     success: false,
     message: err.message || 'Internal server error',
   });
