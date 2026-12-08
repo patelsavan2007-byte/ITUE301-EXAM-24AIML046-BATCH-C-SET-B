@@ -26,7 +26,10 @@ Connect via `MONGO_URI` in `backend/.env`.
 *(To be completed in Phase 11)*
 
 ## Bundle Size Table
-*(To be completed in Phase 10)*
+| Build Stage | Main Bundle Size | Lazy Chunk (`DoctorPanel`) |
+|-------------|-----------------|---------------------------|
+| Before lazy loading | 327.21 kB (gzip: 106.08 kB) | — (bundled in main) |
+| After lazy loading | 328.76 kB (gzip: 106.74 kB) | 0.34 kB (gzip: 0.25 kB) |
 
 ## Cache Timing Table (node-cache)
 *(To be completed in Phase 11)*
