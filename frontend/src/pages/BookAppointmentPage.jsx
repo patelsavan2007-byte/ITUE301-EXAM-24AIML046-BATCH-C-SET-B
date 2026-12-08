@@ -6,7 +6,7 @@ const TIME_SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00
 
 export default function BookAppointmentPage() {
   const { token } = useAuth();
-  const todayStr = new Date().toISOString().split('T')[0];
+  const [todayStr] = useState(() => new Date().toISOString().split('T')[0]);
 
   const [doctors, setDoctors] = useState([]);
   const [formData, setFormData] = useState({

@@ -41,7 +41,7 @@ This API reaches **Level 2**:
 | Build Stage | Main Bundle Size | Lazy Chunk (`DoctorPanel`) |
 |-------------|-----------------|---------------------------|
 | Before lazy loading | 327.21 kB (gzip: 106.08 kB) | — (bundled in main) |
-| After lazy loading | 328.76 kB (gzip: 106.74 kB) | 0.34 kB (gzip: 0.25 kB) |
+| After lazy loading | 328.65 kB (gzip: 106.73 kB) | 0.34 kB (gzip: 0.26 kB) |
 
 ## Cache Timing Table (node-cache)
 Measured over 6 consecutive `GET /api/v1/doctors` requests (`stdTTL: 60`):

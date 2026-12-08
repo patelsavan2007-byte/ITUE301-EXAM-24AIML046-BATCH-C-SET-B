@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 
 const AuthContext = createContext(null);
 
@@ -12,14 +12,6 @@ export function AuthProvider({ children }) {
       role: role || null,
     };
   });
-
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    const role = localStorage.getItem('role');
-    if (token) {
-      setAuth({ user: { role }, token, role });
-    }
-  }, []);
 
   const login = (token, role) => {
     localStorage.setItem('token', token);
